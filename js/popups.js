@@ -3,6 +3,15 @@ import Globals from "./globals.js";
 class Popups {
 
     constructor() {
+
+        const usernameInput = document.getElementById("username");
+        const submitBtn = document.getElementById("submitBtn");
+
+        // Se registra una sola vez: activa el botón solo si el nombre es válido
+        usernameInput.addEventListener("input", () => {
+            const isValid = /^[a-zA-ZÀ-ÿ\s]{3,20}$/.test(usernameInput.value.trim());
+            submitBtn.disabled = !isValid;
+        });
         
     }
 
@@ -41,11 +50,6 @@ class Popups {
         if(usernameInput) {
             usernameInput.value = "";
             submitBtn.disabled = true;
-
-            usernameInput.addEventListener("input", () => {
-                const isValid = /^[a-zA-ZÀ-ÿ\s]{3,20}$/.test(usernameInput.value.trim());
-                submitBtn.disabled = !isValid;
-            })
         }
 
          modal.style.display = "flex";
@@ -60,9 +64,7 @@ class Popups {
         if (usernameInput) {
             usernameInput.value = "";
         }
-
     }
-
 }
 
 export default new Popups();
