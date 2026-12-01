@@ -1,7 +1,5 @@
 # Buscaminas
 
-![Buscaminas](img/miniatura-buscaminas.png)
-
 El clásico Buscaminas hecho con **JavaScript puro**, HTML y CSS, sin frameworks. Se juega en el navegador, con un tablero configurable, sistema de puntuación y una tabla de récords que se guarda en el navegador.
 
 ## Características
