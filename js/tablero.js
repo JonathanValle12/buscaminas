@@ -14,7 +14,7 @@ class Tablero {
         if (tablaExistente) {
             tablaExistente.remove();
             Globals.finPartida = false;
-            Game2.resetCount();
+            Game2.resetCount(Globals.rellenarMinas);
         }
 
         const tablero = document.getElementById("tablero");
@@ -34,8 +34,6 @@ class Tablero {
                 td.width = 40;
                 td.height = 40;
                 td.innerHTML = "&nbsp";
-                Globals.matrix.push(td);
-                
                 tr.appendChild(td);
 
                 // Eventos del ratón
@@ -45,11 +43,6 @@ class Tablero {
                     Game2.anadirBandera(td, Globals.rellenarMinas);
                     Game2.actualizaNumBanderas(Globals.rellenarMinas);
                 }
-
-                td.addEventListener('dblclick', (event) => {
-                    Game2.dobleClick(event.target);
-                });
-
             }
 
             tbody.appendChild(tr);
@@ -86,32 +79,17 @@ class Tablero {
                 inputMines.value = 99;
                 break;
             case '4':
-                inputX.value = 30;
-                inputY.value = 16;
+                inputX.value = 16;
+                inputY.value = 30;
                 inputMines.value = 99;
                 break;
             case '5':
-                inputX.value = 30;
-                inputY.value = 16;
+                inputX.value = 16;
+                inputY.value = 30;
                 inputMines.value = 170;
                 break;
             default:
                 alert("No se ha escogido ninguna opcion");
-        }
-    }
-
-    // Funcion para pintar las minas en rojo en el tablero
-    pintarTablero(mines) {
-        let rows = document.getElementsByTagName("tbody")[0].children;
-        let matrix = [];
-
-        for (var i = 0; i < rows.length; i++) {
-            matrix.push(rows[i].children);
-            for (var j = 0; j < matrix[i].length; j++) { 
-                if (mines[i][j] == 1) {
-                    matrix[i][j].style.backgroundColor = "red";
-                }
-            }
         }
     }
 }

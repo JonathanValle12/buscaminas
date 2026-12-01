@@ -30,8 +30,6 @@ class Globals {
         this.min = 0;
         this.hrs = 0;
         this.t = null;
-
-
     }
 }
 
