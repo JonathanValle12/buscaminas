@@ -62,26 +62,23 @@ class Score {
 
             const resultadoVictoria = elemento.victoria ? "victoria" : "derrota";
 
-            userCell.innerHTML = `<span class="rank">${index + 1}</span> <strong>${elemento.user}</strong>`;
+            userCell.innerHTML = `<span class="rank">${index + 1}</span> <strong></strong>`;
+            userCell.querySelector("strong").textContent = elemento.user;
             puntuarCell.innerHTML = `<span class="points ${resultadoVictoria}">${elemento.puntuar}</span>`;
             tiempoCell.innerHTML = `<span class="time">${elemento.tiempo}</span>`;
 
-            buttonCell.innerHTML = `<i class="fas fa-trash delete-icon" id="eliminarPuntuacion"></i>`;
-            buttonCell.querySelector("#eliminarPuntuacion").addEventListener("click", () => this.eliminarPuntuacion(index));
+            buttonCell.innerHTML = `<i class="fas fa-trash delete-icon"></i>`;
+            buttonCell.querySelector(".delete-icon").addEventListener("click", () => this.eliminarPuntuacion(index));
             Globals.tbody.appendChild(row);
         });
     }
     
     eliminarPuntuacion(index) {
 
-        let recogerDatos = JSON.parse(localStorage.getItem("lista")) || [];
-
-        Globals.hallOfFame.style.display = "none";
-
-        // Verificar que el indice no se salga del rango
-        if (index >= 0 && index < recogerDatos.length) {
-            recogerDatos.splice(index, 1);
-            localStorage.setItem("lista", JSON.stringify(recogerDatos));
+        // this.guardarDatos está en el mismo orden que la tabla que se ve en pantalla
+        if (index >= 0 && index < this.guardarDatos.length) {
+            this.guardarDatos.splice(index, 1);
+            localStorage.setItem("lista", JSON.stringify(this.guardarDatos));
 
             this.crearTabla();
         } else {
