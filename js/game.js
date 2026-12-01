@@ -21,7 +21,6 @@ class Game {
 
     // FUNCION PARA INCREMENTAR EL TIEMPO
     tick() {
-        Globals.running = true;
         Globals.sec++;
         if (Globals.sec >= 60) {
             Globals.sec = 0;
@@ -39,7 +38,7 @@ class Game {
         this.renderTime();
 
 
-        if (!Globals.finPartida && Globals.punts > 0) {
+        if (!Globals.finPartida) {
             Globals.punts = Math.max(0, Globals.punts - 2);
             Globals.puntuarG.textContent = Globals.punts;
 
@@ -48,9 +47,10 @@ class Game {
             }
         }
     }
-    
+
     perderPorPuntuacion() {
         Globals.finPartida = true;
+        Globals.esVictoria = false;
         clearInterval(Globals.t);
 
         let time = this.obtenerTiempoFormateado();
@@ -83,21 +83,11 @@ class Game {
         return `${Globals.hrs}h ${Globals.min}m ${Globals.sec}s`;
     }
 
-    
+
     // Funcion para contar las minas de alrededor
     contarMinasAlrededorCasilla(fila, columna) {
-        
+
         let numeroMinasAlrededor = 0;
-
-        // Inicialitza la matriz minesVoltant con ceros
-        for (let a = 0; a < Globals.mines.length; a++) {
-            let fila = [];
-            for (let b = 0; b < Globals.mines[0].length; b++) {
-
-                fila.push(0);
-            }
-            Globals.minesVoltant.push(fila);
-        }
 
         for (let zFila = fila - 1; zFila <= fila + 1; zFila++) {
             for (let zColumna = columna - 1; zColumna <= columna + 1; zColumna++) {
@@ -115,23 +105,25 @@ class Game {
         Globals.minesVoltant[fila][columna] = numeroMinasAlrededor;
     }
 
-    // FUNCION DEL DOBLE CLICK (NO FUNCIONA CORRECTAMENTE)
-    dobleClick(td) {
-        // Comprobamos si la casilla no es clickeable
-        if (!td.classList.contains('marcada') || Globals.finPartida) return;
-
-        this.destapar(td);
-    }
-
-
     // FUNCION PARA DESTAPAR LA CASILLA CLICKEADA
     destapar(miEvento) {
         let td = miEvento.currentTarget;
         let fila = parseInt(td.dataset.fila, 10);
         let columna = parseInt(td.dataset.columna, 10);
 
+        if (!Globals.minasColocadas && !Globals.finPartida && !td.classList.contains("bandera")) {
+            this.colocarMinas(fila, columna);
+        }
+
         this.destaparCasilla(fila, columna);
 
+    }
+
+    // Funcion para colocar minas: se llama en el primer clic para que nunca sea una mina
+    colocarMinas(fila, columna) {
+        Globals.mines = Minas.inicialitzaMines(Globals.rellenarMinas, Globals.inputX, Globals.inputY, fila, columna);
+        Minas.contarMinas();
+        Globals.minasColocadas = true;
     }
 
     // FUNCION PARA DESTAPAR LA CASILLA DE ALREDEDOR
@@ -146,9 +138,6 @@ class Game {
 
             if (!td.classList.contains("destapado")) {
 
-                Globals.punts += 10;
-                Globals.puntuarG.textContent = Globals.punts;
-                
                 if (!td.classList.contains("bandera")) {
 
                     td.classList.add("destapado");
@@ -159,6 +148,11 @@ class Game {
 
                     // Si no hay minas en esta casilla
                     if (Globals.mines[fila][columna] !== 1) {
+
+                        // Solo suman puntos las casillas que se destapan de verdad
+                        Globals.punts += 10;
+                        Globals.puntuarG.textContent = Globals.punts;
+
                         // y tiene 0 minas alrededor, destapamos las casillas contiguas
                         if (Globals.minesVoltant[fila][columna] == 0) {
                             if (valor === 0) {
@@ -169,6 +163,7 @@ class Game {
                                 this.destaparCasilla(fila, columna + 1);
                                 this.destaparCasilla(fila + 1, columna - 1);
                                 this.destaparCasilla(fila + 1, columna);
+                                this.destaparCasilla(fila + 1, columna + 1);
                             }
                         }
 
@@ -194,7 +189,7 @@ class Game {
                         }
 
                     } else if (Globals.mines[fila][columna] == 1) {
-                    
+
                         td.innerText = '💣';
                         td.classList.add("destapado", "bomba");
                         Globals.finPartida = true;
@@ -218,7 +213,7 @@ class Game {
                             }
                         }
 
-                        Globals.t = clearInterval(Globals.t);
+                        clearInterval(Globals.t);
 
                         let puntuacion = Globals.punts;
                         Globals.puntuarG.textContent = puntuacion;
@@ -260,35 +255,37 @@ class Game {
     anadirBandera(td, rellenarMinas) {
         if (Globals.finPartida) return;
 
-        const esMina = Globals.mines[td.dataset.fila][td.dataset.columna] === 1;
+        // Quitar una bandera se puede hacer siempre
+        if (td.classList.contains('bandera')) {
+            td.classList.remove('bandera');
+            td.innerHTML = '';
+            td.style.backgroundColor = '';
+            Globals.numBanderas--;
 
-        // Si no esta marcada y aún quedan bandeas disponibles
-        if (!td.classList.contains('marcada') && Globals.numBanderas < rellenarMinas) {
-            if (td.classList.length == 0) {
-                td.classList.add('bandera');
-                td.innerHTML = '🚩';
-                td.style.backgroundColor = 'green';
-                Globals.numBanderas++;
+            // Se deshacen los puntos que dio (o quitó) al ponerla
+            Globals.punts -= Number(td.dataset.puntosBandera);
+            delete td.dataset.puntosBandera;
 
-                Globals.punts += esMina ? 5 : -5;
+            // Poner una bandera solo si la casilla está tapada y quedan banderas
+        } else if (td.classList.length == 0 && Globals.numBanderas < rellenarMinas) {
+            td.classList.add('bandera');
+            td.innerHTML = '🚩';
+            td.style.backgroundColor = 'green';
+            Globals.numBanderas++;
 
-            } else if (td.classList.contains('bandera')) {
-                td.classList.remove('bandera');
-                td.innerHTML = '';
-                td.style.backgroundColor = '';
-                Globals.numBanderas--;
-
-                if (esMina) {
-                    Globals.punts += 5;
-                } else {
-                    Globals.punts -= 5;
-                }
-
+            // Antes del primer clic todavía no hay minas: la bandera no suma ni resta
+            let puntos = 0;
+            if (Globals.minasColocadas) {
+                const esMina = Globals.mines[td.dataset.fila][td.dataset.columna] === 1;
+                puntos = esMina ? 5 : -5;
             }
-
-            Globals.puntuarG.textContent = Globals.punts;
+            td.dataset.puntosBandera = puntos;
+            Globals.punts += puntos;
         }
+
+        Globals.puntuarG.textContent = Globals.punts;
     }
+
     // FUNCION PARA ACTUALIZAR EL NUMERO DE BANDERAS
     actualizaNumBanderas(rellenarMinas) {
         Globals.contadorBanderas.textContent = Globals.numBanderas;
@@ -299,17 +296,22 @@ class Game {
     // INICIAR una nueva partida del Buscaminas
     inicialitza() {
 
+        // inputX = filas (campo "Alto"), inputY = columnas (campo "Ancho")
         Globals.inputX = document.getElementById("inputX").valueAsNumber;
         Globals.inputY = document.getElementById("inputY").valueAsNumber;
         Globals.rellenarMinas = document.getElementById("minasC").valueAsNumber;
 
-        // Validar inputs
-        if (isNaN(Globals.inputX) || Globals.inputX <= 0 || isNaN(Globals.inputY) || Globals.inputY <= 0 || isNaN(Globals.rellenarMinas) || Globals.rellenarMinas < 0) {
+        // Validar inputs (enteros, y siempre menos minas que casillas)
+        if (!Number.isInteger(Globals.inputX) || Globals.inputX <= 0 ||
+            !Number.isInteger(Globals.inputY) || Globals.inputY <= 0 ||
+            !Number.isInteger(Globals.rellenarMinas) || Globals.rellenarMinas < 0 ||
+            Globals.rellenarMinas >= Globals.inputX * Globals.inputY) {
             return;
         }
 
         // Configurar estado iniciar del juego
         Globals.finPartida = false;
+        Globals.esVictoria = false;
         Globals.statusPanel.classList.remove('hidden');
         Globals.statusGame.style.display = "none";
         Globals.boardSection.classList.remove('hidden');
@@ -320,14 +322,13 @@ class Game {
         Globals.t = setInterval(() => this.add(), 1000);
 
         // Inicializar juego
-        Globals.mines = Minas.inicialitzaMines(Globals.rellenarMinas, Globals.inputX, Globals.inputY);
+        Globals.mines = [];
+        Globals.minasColocadas = false;
         Tablero.inicialitzaJoc(Globals.inputX, Globals.inputY);
-        Minas.contarMinas();
         this.actualizaNumBanderas(Globals.rellenarMinas);
 
         Globals.punts = 100;
         Globals.puntuarG.textContent = Globals.punts;
-
     }
 }
 

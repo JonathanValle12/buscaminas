@@ -2,15 +2,13 @@ class Globals {
 
     constructor() {
         // Variables del Juego
-        this.matrix = [];
         this.minesVoltant = [];
         this.mines = 0;
         this.numBanderas = 0;
         this.punts = 0;
         this.esVictoria = false;
-        this.running = false; // Comprobar que no hace mas click para no buguear el tiempo
         this.finPartida = false;
-
+        this.minasColocadas = false; // Las minas se colocan en el primer clic
 
         this.statusPanel = document.querySelector('.status-bar');
         this.statusGame = document.querySelector('.game-status');

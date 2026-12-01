@@ -8,31 +8,34 @@ class Minas {
     }
 
     // FUNCION PARA GENERAR UNA MATRIZ DE 0 1 DE FORMA ALEATORIA
-    inicialitzaMines(nMines, midaX, midaY) {
+    inicialitzaMines(nMines, midaX, midaY, filaSegura, columnaSegura) {
         let mines = [];
         let mines2 = nMines;
 
         // Inicializa la matriz con ceros
-        for (var i = 0; i < midaX; i++) {
+        for (let i = 0; i < midaX; i++) {
             let nueva = [];
-            for (var j = 0; j < midaY; j++) {
+            for (let j = 0; j < midaY; j++) {
                 nueva.push(0);
             }
             mines.push(nueva);
         }
 
+        const filasZona = Math.min(midaX - 1, filaSegura + 1) - Math.max(0, filaSegura - 1) + 1;
+        const columnasZona = Math.min(midaY - 1, columnaSegura + 1) - Math.max(0, columnaSegura - 1) + 1;
+        const radio = (midaX * midaY - filasZona * columnasZona >= nMines) ? 1 : 0;
+
         // Insertar minas aleatoriamente
         while (mines2 != 0) {
-            let a = parseInt(Math.random() * midaX);
-            let b = parseInt(Math.random() * midaY);
+            let a = Math.floor(Math.random() * midaX);
+            let b = Math.floor(Math.random() * midaY);
+
+            // Saltar la zona protegida
+            if (Math.abs(a - filaSegura) <= radio && Math.abs(b - columnaSegura) <= radio) continue;
 
             if (mines[a][b] != 1) {
                 mines[a][b] = 1;
                 mines2--;
-            }
-            if (isNaN(midaX) || isNaN(midaY)) {
-                console.error("midaX o midaY no es un número válido.");
-                return;
             }
         }
         return mines;
@@ -40,6 +43,9 @@ class Minas {
 
     // FUNCION para contar las minas alrededor de cada casilla vacía
     contarMinas() {
+        
+        // Matriz de contadores a 0: se crea una sola vez por partida
+        Globals.minesVoltant = Globals.mines.map(fila => fila.map(() => 0));
 
         for (let fila = 0; fila < Globals.inputX; fila++) {
             for (let columna = 0; columna < Globals.inputY; columna++) {
