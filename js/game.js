@@ -6,7 +6,6 @@ import Score from './score.js';
 
 class Game {
     constructor() {
-
         const enviarDatos = document.getElementById("submitBtn");
         if (enviarDatos) {
             enviarDatos.addEventListener("click", () => {

@@ -4,7 +4,6 @@ import Game2 from "./game.js";
 class Minas {
 
     constructor() {
-
     }
 
     // FUNCION PARA GENERAR UNA MATRIZ DE 0 1 DE FORMA ALEATORIA
