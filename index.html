@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Buscaminas</title>
     <link rel="stylesheet" href="css/style.css">
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -42,22 +42,22 @@
                 </div>
                 <form class="control-form" action="">
                     <div class="input-group">
-                        <label for="">Ancho</label>
-                        <input type="number" id="inputX" value="9" />
+                        <label for="inputY">Ancho</label>
+                        <input type="number" id="inputY" value="9" min="1" />
                     </div>
 
                     <div class="input-group">
-                        <label for="">Alto</label>
-                        <input type="number" id="inputY" value="9" />
+                        <label for="inputX">Alto</label>
+                        <input type="number" id="inputX" value="9" min="1" />
                     </div>
 
                     <div class="input-group">
-                        <label for="">Minas</label>
-                        <input type="number" id="minasC" value="10" />
+                        <label for="minasC">Minas</label>
+                        <input type="number" id="minasC" value="10" min="0" />
                     </div>
 
                     <div class="input-group">
-                        <label for="preset">Presets</label>
+                        <label for="midataula">Presets</label>
                         <select id="midataula">
                             <option value="none" selected disabled hidden>Selecione</option>
                             <option value="1">9x9, 10mines</option>
@@ -149,7 +149,7 @@
                         onclick="document.getElementById('myModal').style.display='none'">&times;</span>
                 </div>
 
-                <div i class="modal-body">
+                <div class="modal-body">
                     <div class="score-time">
                         <div class="score-box">
                             <label>PUNTUACIÓN</label>
